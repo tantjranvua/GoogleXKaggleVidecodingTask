@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Explorer</title>
+    
+    <!-- Meta tags for SEO & sharing -->
+    <meta name="description" content="A premium interactive dashboard to explore, search, filter, and track Google Cloud BigQuery release notes and updates.">
+    <meta name="author" content="BigQuery Release Explorer">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database animate-pulse"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Explorer</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-bookmarks">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span>Bookmarks</span>
+                    <span class="badge" id="bookmark-badge">0</span>
+                </a>
+                <a href="#" class="nav-item" id="nav-stats">
+                    <i class="fa-solid fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="theme-toggle" id="theme-toggle-btn">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Dark Mode</span>
+                </div>
+                <div class="source-info">
+                    <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-rss"></i> Original Atom Feed
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Top Navbar -->
+            <header class="top-bar">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search releases by feature, description, date...">
+                    <button class="clear-search-btn" id="clear-search-btn" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="btn btn-secondary" id="refresh-btn" title="Refresh Feed">
+                        <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                        <span>Sync Feed</span>
+                    </button>
+                    <div class="export-dropdown">
+                        <button class="btn btn-primary dropdown-trigger" id="export-dropdown-btn">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export</span>
+                            <i class="fa-solid fa-chevron-down ml-1"></i>
+                        </button>
+                        <div class="dropdown-menu" id="export-menu">
+                            <a href="#" id="export-json"><i class="fa-solid fa-file-code"></i> JSON Format</a>
+                            <a href="#" id="export-csv"><i class="fa-solid fa-file-csv"></i> CSV Format</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Inner Layout -->
+            <div class="dashboard-viewport">
+                
+                <!-- Welcome & Summary Section -->
+                <section class="dashboard-summary">
+                    <div class="summary-card bg-gradient-blue">
+                        <div class="summary-details">
+                            <h2>BigQuery Releases Overview</h2>
+                            <p>Track updates, new features, deprecations, and bug fixes for Google Cloud BigQuery in real time.</p>
+                            <div class="meta-info">
+                                <span id="sync-status"><i class="fa-solid fa-clock"></i> Last updated: Loading...</span>
+                            </div>
+                        </div>
+                        <div class="summary-illustration">
+                            <i class="fa-solid fa-bolt-lightning"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-soft">
+                                <i class="fa-solid fa-calendar-days text-blue"></i>
+                            </div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-total-dates">-</span>
+                                <span class="stat-label">Release Days</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green-soft">
+                                <i class="fa-solid fa-cubes text-green"></i>
+                            </div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-total-notes">-</span>
+                                <span class="stat-label">Total Notes</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon bg-purple-soft">
+                                <i class="fa-solid fa-wand-magic-sparkles text-purple"></i>
+                            </div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-features-count">-</span>
+                                <span class="stat-label">Features</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon bg-red-soft">
+                                <i class="fa-solid fa-circle-exclamation text-red"></i>
+                            </div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-issues-count">-</span>
+                                <span class="stat-label">Issues & Bugs</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filter Controls Bar -->
+                <section class="filter-bar">
+                    <div class="filter-section">
+                        <span class="filter-title">Filter by Category:</span>
+                        <div class="filter-chips" id="category-chips">
+                            <!-- Injected dynamically -->
+                            <button class="chip active" data-type="all">All Updates</button>
+                            <button class="chip" data-type="Feature"><span class="dot bg-green"></span> Feature</button>
+                            <button class="chip" data-type="Announcement"><span class="dot bg-purple"></span> Announcement</button>
+                            <button class="chip" data-type="Issue"><span class="dot bg-red"></span> Issue</button>
+                            <button class="chip" data-type="Deprecation"><span class="dot bg-orange"></span> Deprecation</button>
+                            <button class="chip" data-type="General"><span class="dot bg-grey"></span> General</button>
+                        </div>
+                    </div>
+                    
+                    <div class="sorting-section">
+                        <span class="filter-title">Sort Order:</span>
+                        <select id="sort-order-select" class="custom-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Active Filters & Feed Section -->
+                <div class="feed-layout">
+                    
+                    <!-- Feed Columns -->
+                    <div class="feed-column-main">
+                        <div class="section-header">
+                            <h3 id="feed-title">All Release Notes</h3>
+                            <span class="count-badge" id="visible-entries-count">0 matching entries</span>
+                        </div>
+                        
+                        <!-- Loading State -->
+                        <div class="loading-state" id="feed-loading">
+                            <div class="spinner"></div>
+                            <p>Fetching releases and parsing feed data...</p>
+                        </div>
+                        
+                        <!-- Empty State -->
+                        <div class="empty-state" id="feed-empty" style="display: none;">
+                            <div class="empty-icon">
+                                <i class="fa-solid fa-magnifying-glass-blur"></i>
+                            </div>
+                            <h3>No Release Notes Found</h3>
+                            <p>We couldn't find any release notes matching your search or filters. Try expanding your search query or toggling filters.</p>
+                            <button class="btn btn-secondary mt-2" id="reset-filters-btn">Clear Filters</button>
+                        </div>
+
+                        <!-- Feed Cards Container -->
+                        <div class="feed-container" id="feed-container">
+                            <!-- Cards dynamically injected here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Analytics View (Initially Hidden/Toggled) -->
+                    <div class="analytics-column-side" id="analytics-panel" style="display: none;">
+                        <div class="panel-card">
+                            <div class="panel-header">
+                                <h3>Feed Insights</h3>
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <h4>Distribution of Release Types</h4>
+                                <div class="chart-svg-wrapper" id="svg-chart-container">
+                                    <!-- Rendered dynamically as SVG -->
+                                </div>
+                            </div>
+                            
+                            <div class="list-stats mt-3">
+                                <h4>Top Information</h4>
+                                <div class="list-stat-item">
+                                    <span>Most Common Category:</span>
+                                    <strong id="stat-top-category">-</strong>
+                                </div>
+                                <div class="list-stat-item">
+                                    <span>Latest Release Date:</span>
+                                    <strong id="stat-latest-date">-</strong>
+                                </div>
+                                <div class="list-stat-item">
+                                    <span>Oldest Release Date:</span>
+                                    <strong id="stat-oldest-date">-</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </main>
+        
+        <!-- Details Slider Drawer -->
+        <div class="drawer-overlay" id="drawer-overlay"></div>
+        <div class="details-drawer" id="details-drawer">
+            <button class="drawer-close-btn" id="drawer-close-btn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="drawer-header">
+                <span class="drawer-date" id="drawer-date">June 17, 2026</span>
+                <h2 id="drawer-title">BigQuery Release</h2>
+                <div class="drawer-actions">
+                    <button class="drawer-action-btn" id="drawer-bookmark-btn" title="Add to Bookmarks">
+                        <i class="fa-regular fa-bookmark"></i> Bookmark
+                    </button>
+                    <button class="drawer-action-btn" id="drawer-copy-btn" title="Copy Content Markdown">
+                        <i class="fa-regular fa-copy"></i> Copy Markdown
+                    </button>
+                    <button class="drawer-action-btn" id="drawer-share-linkedin-btn" title="Share on LinkedIn">
+                        <i class="fa-brands fa-linkedin" style="color: #0a66c2;"></i> Share
+                    </button>
+                    <a class="drawer-action-btn" id="drawer-link-btn" href="#" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in GCP
+                    </a>
+                </div>
+            </div>
+            <hr class="drawer-divider">
+            <div class="drawer-body" id="drawer-body">
+                <!-- Injected parsed HTML content -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
